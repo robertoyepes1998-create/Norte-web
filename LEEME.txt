@@ -1,0 +1,18 @@
+NORTE - carpeta lista para Vercel
+
+Archivos:
+  index.html       la web pública (acceso privado: tocar 3 veces NORTE en el pie, clave 0401)
+  panel.html       tu panel privado (se abre en /panel.html)
+  api/analyze.js   la función que conecta el botón "Analizar con IA"
+
+Para que funcione la IA:
+1. En console.anthropic.com crea una clave de API (necesita saldo; es aparte de tu cuenta de Claude).
+2. En Vercel: tu proyecto > Settings > Environment Variables. Crea:
+     ANTHROPIC_API_KEY = (tu clave de API)
+     PANEL_TOKEN       = (una clave larga que inventes, por ejemplo 20 letras y números)
+3. Vuelve a desplegar (Deployments > Redeploy). Las variables nuevas solo se aplican en un despliegue nuevo.
+4. Abre /panel.html, toca "Analizar con IA" y escribe el PANEL_TOKEN la primera vez.
+
+Notas:
+- Los datos del panel se guardan en el navegador donde lo uses. Usa "Exportar copia" de vez en cuando.
+- La carpeta api debe quedar en la raíz del proyecto, junto a index.html.

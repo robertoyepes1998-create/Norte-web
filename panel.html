@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NORTE · Panel privado</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{--bg:#e9e4d9;--ink:#0b0b0b;--mut:#5f5a4f;--line:#c9c2b2;--soft:#ddd6c8;--card:#f3efe6;--blk:#0b0b0b;--wht:#e9e4d9;--bad:#a3261b;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0b0b;--ink:#f2f2f2;--mut:#9b9b9b;--line:#2b2b2b;--soft:#151515;--card:#121212;--bad:#f09a92}}
+:root[data-theme="dark"]{--bg:#0b0b0b;--ink:#f2f2f2;--mut:#9b9b9b;--line:#2b2b2b;--soft:#151515;--card:#121212;--bad:#f09a92}
+*{box-sizing:border-box}html,body{margin:0}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 70px)}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Helvetica Neue",Helvetica,Arial,sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--blk);z-index:30}
+h2,h3{font-family:Georgia,"Times New Roman",serif;font-weight:400;margin:0 0 10px;line-height:1.2}
+h2{font-size:1.7rem}h3{font-size:1.25rem;margin-top:26px;border-top:1px solid var(--ink);padding-top:12px}
+.wrap{max-width:820px;margin:0 auto;padding:0 16px}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--blk);color:var(--wht)}
+.bar{display:flex;align-items:center;gap:12px;height:58px}
+.logo{font-family:Georgia,serif;letter-spacing:.34em}.bar .sub{opacity:.6;font-size:.78rem;flex:1}
+button{font:inherit;cursor:pointer}
+.nb{background:transparent;color:var(--wht);border:1px solid #777;padding:7px 14px;font-size:.74rem;letter-spacing:.12em;text-transform:uppercase}
+.nb.pri{background:var(--wht);color:var(--blk);border-color:var(--wht)}
+main{padding:22px 0 90px}
+.btn{background:var(--ink);color:var(--bg);border:1px solid var(--ink);padding:12px 20px;font-size:.76rem;letter-spacing:.14em;text-transform:uppercase}
+.btn.alt{background:transparent;color:var(--ink)}.btn[disabled]{opacity:.5}
+.lk{background:none;border:0;color:var(--mut);padding:0 0 10px;font-size:.9rem}
+.sm{font-size:.84rem;color:var(--mut)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.ch{background:transparent;border:1px solid var(--line);color:var(--ink);padding:5px 12px;font-size:.8rem}.ch.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.box{border:1px solid var(--line);background:var(--card);padding:14px;margin:12px 0}
+.box.k{border-color:var(--ink)}
+.ln{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line);cursor:pointer}.ln:first-of-type{border-top:0}
+.nc{display:flex;justify-content:space-between;gap:10px;align-items:center;border:1px solid var(--line);background:var(--card);padding:13px;margin-bottom:8px;cursor:pointer}
+.pil{border:1px solid var(--ink);font-size:.72rem;padding:2px 9px;white-space:nowrap}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}@media(max-width:560px){.g2{grid-template-columns:1fr}}
+label.l{display:block;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:12px 0 4px}
+input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:0;padding:10px}
+textarea{min-height:70px;resize:vertical}
+.it{display:flex;gap:12px;align-items:flex-start;padding:11px 8px;border-bottom:1px solid var(--line);cursor:pointer}
+.it input{width:22px;height:22px;margin:1px 0 0;flex:none;accent-color:var(--ink)}.it:has(input:checked){background:var(--soft);font-weight:600}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
+.big{font-family:Georgia,serif;font-size:2.6rem;line-height:1}
+.bar2{height:8px;background:var(--line);margin:6px 0}.bar2 i{display:block;height:100%;background:var(--ink)}
+.rc{border:1px solid var(--line);background:var(--card);padding:12px;margin-bottom:8px}.rc.top{border-color:var(--ink)}
+.area{margin:14px 0;padding-top:10px;border-top:1px solid var(--line)}
+ul{margin:6px 0 6px 18px;padding:0}
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 20px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;font-size:.9rem;z-index:50;display:none;max-width:90%}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+</style>
+</head>
+<body>
+<header><div class="wrap bar"><b class="logo">NORTE</b><span class="sub">Panel privado</span><button class="nb" data-a="list">Negocios</button><button class="nb pri" data-a="new">+ Nuevo</button></div></header>
+<main class="wrap" id="v"><p class="sm">Cargando…</p></main>
+<div id="toast" role="status"></div>
+<script>
+var $=function(i){return document.getElementById(i)};
+var P=["Marketing: cómo los encuentran","Ventas: cómo les venden","Operaciones: cómo trabajan día a día","Administración: cómo manejan el negocio"],PS=["Marketing","Ventas","Operaciones","Administración"];
+var Q={
+b:[["No tiene ficha de Google Maps o está incompleta|a5:3","Casi no publica sus cortes en Instagram o Facebook|a6:2,a7:1","Las fotos de sus trabajos son pocas o de mala calidad|a7:3","Tiene pocas reseñas o no responde las que le dejan|a5:3"],
+["Tarda en responder los mensajes para pedir turno|a1:3,a2:1","No responde fuera de horario|a1:3","Agenda los turnos en libreta, llamadas o chats|a2:3","No le escribe a clientes que llevan semanas sin venir|a3:3"],
+["Los clientes faltan a sus citas sin avisar|a2:4","Tiene horas o días con las sillas vacías|a4:3,a3:2","Los barberos se cruzan o no hay orden de turnos|a18:3,a2:1","Se acaban productos (gel, cuchillas, cera) sin aviso|a10:2"],
+["No sabe cuánto produce cada barbero|a19:3,a15:2","Calcula comisiones y pagos a mano|a19:3","No tiene lista de clientes con su última visita|a3:3","No sabe cuánto vendió ni cuánto ganó este mes|a15:3,a14:2"]],
+r:[["Su ficha de Google no tiene menú ni datos al día|a5:3,a20:1","Tiene pocas reseñas o no responde las que le dejan|a5:3","Casi no publica sus platos en redes|a6:2,a7:2","No tiene menú digital ni página web|a20:3,a8:1"],
+["Los pedidos por WhatsApp llegan desordenados|a9:3","Responde siempre las mismas preguntas (menú, horarios, domicilio)|a1:3","No recibe reservas de mesa de forma ordenada|a2:3","No les escribe a clientes que ya comieron allí|a3:3"],
+["Se confunden los pedidos entre mesa, cocina y domicilio|a20:3,a9:2","Se acaban ingredientes sin aviso|a10:3,a23:2","Los domicilios se demoran o son desordenados|a13:3","Hay horas o días con pocas mesas ocupadas|a4:3"],
+["No sabe qué platos le dejan más ganancia|a15:3","No controla costos ni desperdicio|a14:2,a10:2,a23:1","Pierde mucho tiempo en cuentas y papeles|a16:3,a14:1","No sabe cuánto vendió ni cuánto ganó este mes|a15:3,a14:2"]],
+p:[["Sube pocas fotos o son poco atractivas|a7:3,a6:1","Casi no publica en Instagram o Facebook|a6:3","No tiene catálogo digital ni página web|a8:2,a21:2","No sabe qué publicaciones le traen ventas|a15:2,a6:1"],
+["Le escriben mucho por precio y talla y responde uno por uno|a1:3,a21:1","No les avisa a sus clientas de las novedades|a3:3,a17:1","Vende por chat sin una forma ordenada de pedir y pagar|a9:2,a11:3","Tarda en responder en Instagram o WhatsApp|a1:3"],
+["Publica prendas que ya no tiene|a21:3,a10:2","No sabe qué tallas o colores se le acaban|a10:3,a21:2","Los envíos y entregas son desordenados|a13:3","Tiene mercancía parada que no se vende|a4:2,a15:2"],
+["Lleva el inventario en cuaderno o de memoria|a10:3","No sabe qué prendas le dejan más plata|a15:3","No tiene lista de clientas ni sus gustos|a3:3,a17:1","No sabe cuánto vendió ni cuánto ganó este mes|a15:3,a14:2"]],
+t:[["No aparece en Google Maps|a5:3","La gente del barrio no sabe todo lo que vende|a6:2,a5:1","No avisa promociones ni novedades|a3:2,a4:2","No tiene lista de productos con precios para compartir|a9:2,a8:1"],
+["Recibe pedidos por llamada o WhatsApp sin orden|a9:3","No ofrece domicilio, o es desordenado|a13:3","Los clientes preguntan precios y disponibilidad todo el día|a1:3","Cobra por Nequi, Daviplata o transferencia sin un orden claro|a11:2"],
+["Se le acaban productos sin darse cuenta|a10:3","Se le vencen productos|a10:3","No sabe cuánto pedir a cada proveedor|a23:3","Pierde tiempo contando y anotando a mano|a10:2,a14:2"],
+["Tiene fiados sin control|a22:4,a14:2","No sabe quién le debe ni cuánto|a22:4","No separa la plata del negocio de la personal|a14:3","No sabe cuánto gana al mes|a15:3,a14:2"]],
+h:[["Depende casi solo de Booking, Airbnb u otras plataformas|a8:2,a3:2,a1:1","Su ficha de Google está incompleta o con pocas reseñas|a5:3","Las fotos y la descripción no muestran bien el lugar|a7:3,a8:1","No tiene página web propia|a8:3"],
+["Tarda en responder las consultas de huéspedes|a1:3","No atiende en inglés|a12:3,a1:1","No convierte consultas en reservas directas|a11:3,a1:1","No les escribe a huéspedes anteriores|a3:3"],
+["Hay cruces o errores en las reservas|a24:3,a2:2","Sube o baja precios a ojo según la temporada|a24:3","La limpieza y el cambio de habitaciones es desordenado|a18:3","El check-in y las instrucciones de llegada se hacen a mano|a1:2,a2:1"],
+["Paga comisiones altas a plataformas y no mide cuánto|a15:2,a14:1,a24:1","Recibe quejas repetidas por cobros o información|a1:1,a5:2","No sabe su ocupación ni su ingreso por mes|a15:3","Los datos de los huéspedes están regados|a3:3"]],
+u:[["Su ficha de Google está incompleta o con pocas reseñas|a5:3","Tiene pocas fotos y videos de los tours|a7:3,a6:1","Casi no publica en redes|a6:3","No tiene una página con tours y precios|a8:3,a25:1"],
+["Tarda en responder las cotizaciones|a1:2,a25:3","No atiende en inglés|a12:3","Cotiza cada tour y paquete a mano|a25:3","No cobra ni aparta cupos con pago en línea|a11:3"],
+["Lo que incluye cada tour cambia según quién responda|a1:3","Hay cupos o reservas mal anotados|a2:3,a24:1","Coordinar guías, lanchas y transporte es desordenado|a18:3","Los clientes no llegan al punto a tiempo|a2:2,a1:1"],
+["No sabe qué tour le deja más ganancia|a15:3","Los pagos a guías y proveedores se llevan a mano|a19:3,a14:1","Los datos de los turistas están regados|a3:3","No tiene reportes de ventas por temporada|a15:3"]],
+o:[["No tiene ficha de Google Maps o está incompleta|a5:3","Casi no publica en redes|a6:2,a7:1","No tiene página web ni catálogo|a8:3","No sabe de dónde llegan sus clientes nuevos|a15:2,a5:1"],
+["Tarda en responder los mensajes|a1:3","No responde fuera de horario|a1:3","Responde siempre las mismas preguntas a mano|a1:3","Toma pedidos o citas en libreta, llamadas o chats|a2:2,a9:2","No le escribe a quien preguntó y no compró|a3:3"],
+["Hace a mano tareas repetitivas|a1:2,a2:1,a14:1","Se le pierden citas o pedidos|a2:3,a9:2","Se le agota la mercancía sin aviso|a10:3","No hay orden en las tareas del equipo|a18:3"],
+["No sabe cuánto vendió ni cuánto ganó este mes|a15:3,a14:2","Los datos de sus clientes están regados|a3:3","Tiene fiados o cuentas sin control|a22:3,a14:2","No tiene reportes de cómo va el negocio|a15:3"]]};
+var OD={
+a1:"Asistente de WhatsApp (respuestas automáticas)|300,600,150,300|3|Baja|v|Responde preguntas frecuentes a toda hora y pasa a una persona cuando hace falta",
+a2:"Citas y reservas con recordatorios|300,600,120,250|3|Baja|v|Agenda por WhatsApp, confirma y recuerda la cita para que no falten",
+a3:"Base de clientes y mensajes para que vuelvan|200,400,100,200|3|Baja|c|Lista organizada y mensajes a quienes llevan tiempo sin venir",
+a4:"Promociones para días flojos|0,0,100,200|3|Baja|c|Ofertas en los días u horas con poca gente",
+a5:"Ficha de Google y reseñas|250,500,150,300|3|Baja|m|Ficha completa, pedir reseñas a todos y responderlas",
+a6:"Redes sociales|0,0,250,500|2|Baja|m|Publicaciones y respuestas listas cada semana",
+a7:"Fotos y videos cortos|200,400,0,0|2|Baja|m|Una sesión para mostrar mejor el negocio",
+a8:"Página web o catálogo digital|400,900,30,60|2|Media|m|Página clara con servicios, precios, ubicación y botón de WhatsApp",
+a9:"Pedidos y catálogo por WhatsApp|300,600,120,250|2|Media|v|Catálogo y toma de pedidos ordenada, sin confusiones",
+a10:"Control de inventario con avisos|200,500,80,150|2|Media|o|Sabe qué hay, qué se acaba y qué se vence, con alertas",
+a11:"Cobros y reservas con pago en línea|200,400,0,0|2|Media|v|Link de pago o apartado para cerrar la venta sin salir del chat",
+a12:"Atención en inglés para turistas|0,0,100,200|2|Baja|v|Se suma al asistente: responde en español e inglés",
+a13:"Domicilios y entregas organizados|200,400,80,150|2|Media|o|Pedidos de entrega con dirección, estado y aviso al cliente",
+a14:"Registro de ventas, gastos y fiados|150,400,0,0|2|Media|o|Sistema simple para saber cuánto entra y cuánto sale",
+a15:"Reportes simples|0,0,100,250|2|Media|o|Resumen semanal: ventas, qué más se vende y días fuertes",
+a16:"Orden de facturas y papeles|150,300,0,0|1|Media|o|Documentos organizados y recordatorios de pagos y trámites",
+a17:"Tarjeta de fidelidad digital|150,300,0,0|2|Baja|c|Premios por visitas o compras, sin tarjetas de papel",
+a18:"Orden de turnos y tareas del equipo|150,300,0,0|1|Media|o|Quién hace qué y cuándo, visible para todos",
+a19:"Control de comisiones y pagos al equipo|200,450,0,0|2|Media|o|Cuánto produce cada persona y cuánto se le paga, automático",
+a20:"Menú digital y comandas|250,500,80,150|3|Media|v|Menú con QR y pedidos que llegan claros a la cocina",
+a21:"Catálogo con tallas y stock|300,600,100,200|3|Media|v|Muestra solo lo que hay, por talla y color",
+a22:"Fiados con recordatorio de cobro|150,350,50,100|3|Media|o|Quién debe cuánto, con mensajes amables de cobro",
+a23:"Pedidos a proveedores con alertas|150,350,50,100|2|Media|o|Lista de qué pedir y a quién, según lo que se acaba",
+a24:"Disponibilidad y precios por temporada|250,500,80,150|3|Media|o|Calendario sin cruces y precios que se ajustan a la temporada",
+a25:"Cotizador de tours y paquetes|250,500,80,150|3|Media|v|Cotiza al instante por personas, fecha y tour"};
+var O={};Object.keys(OD).forEach(function(k){var s=OD[k].split("|");O[k]={id:k,n:s[0],p:s[1].split(",").map(function(x){return x*1000}),i:+s[2],d:s[3],c:s[4],t:s[5]}});
+var GL=[["Conseguir más clientes nuevos","a5:2,a6:2,a7:1,a8:1,a1:1"],["Que los clientes vuelvan","a3:2,a4:2,a17:2"],["Ahorrar tiempo con menos tareas manuales","a1:1,a2:1,a9:1,a10:1,a14:1,a15:1,a18:1"],["Tener orden y control del dinero","a14:2,a15:2,a22:2,a16:1,a19:1"],["Vender más por WhatsApp e internet","a9:2,a11:2,a1:1,a8:1,a20:1,a21:1,a25:1"],["Controlar al equipo y el negocio desde el celular","a18:2,a19:2,a15:1,ap:2"],["Tener una sola app para todo","ap:4"]];
+var KW=[[/cliente|volv|fidel/i,"a3:2"],[/d[ií]as? (flojo|lento|vac)|poca gente|pocos clientes|ventas bajas/i,"a4:3,a3:1"],[/cita|turno|agenda|reserva/i,"a2:2"],[/inventario|mercanc|stock|agota|venc/i,"a10:2"],[/fiado|deuda|cobrar|cartera/i,"a22:3"],[/domicilio|entrega|env[ií]o/i,"a13:2"],[/pedido/i,"a9:2"],[/redes|instagram|publicidad|promoci/i,"a6:2,a5:1"],[/dinero|ganancia|cuentas|plata|control/i,"a14:1,a15:2"],[/empleado|equipo|barbero|personal|comisi/i,"a18:1,a19:2"],[/turista|ingl[eé]s|extranjer/i,"a12:2"],[/web|p[aá]gina/i,"a8:2"]];
+
+function mp(s){var o={};s.split(",").forEach(function(x){var p=x.split(":");o[p[0]]=(o[p[0]]||0)+(+p[1])});return o}
+function lc(s){return s.charAt(0).toLowerCase()+s.slice(1)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function money(n){return"$"+Math.round(n).toLocaleString("es-CO")}
+function rng(a,b){return a===b?money(a):money(a)+" a "+money(b)}
+var TL={b:"Barbería, peluquería o estética",r:"Restaurante o comida",p:"Tienda de ropa o accesorios",t:"Tienda de abarrotes o de barrio",h:"Hotel, hostal o apartamentos",u:"Agencia de tours",o:"Otro tipo de negocio"};
+var ET=["Interesado","Llamada agendada","Escáner hecho","Cotización enviada","En seguimiento","En entrega","Cerrado","Perdido"];
+var AR=["Es lo que decide si los clientes nuevos te encuentran y confían antes de escribirte. Un negocio poco visible depende solo del boca a boca.","Aquí se pierde plata sin que se note: cada mensaje sin responder a tiempo o sin seguimiento es una venta que se va con otro negocio.","El desorden diario cuesta tiempo, mercancía y clientes molestos, y crece cuando el negocio vende más.","Sin números claros se decide a ojo: no se sabe qué deja ganancia, quién debe ni cuánto se puede invertir."];
+var K="norte-panel-v1",db=null,D=[],cur=null,view="list",filt="",ready=false;
+function today(){return new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10)}
+function toast(t){var e=$("toast");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(function(){e.style.display="none"},3500)}
+function lsave(){try{localStorage.setItem(K,JSON.stringify(D))}catch(e){}}
+function put(b){b.upd=Date.now();var i=D.findIndex(function(x){return x.id===b.id});if(i<0)D.push(b);else D[i]=b;
+ if(db){var o=Object.assign({},b);delete o.id;return db.doc("negocios/"+b.id).set(o)}lsave();return Promise.resolve()}
+function del(id){D=D.filter(function(x){return x.id!==id});if(db)return db.doc("negocios/"+id).delete();lsave();return Promise.resolve()}
+function init(){try{D=JSON.parse(localStorage.getItem(K))||[]}catch(e){D=[]}ready=true;list()}
+function card(x){return"<div class='nc' data-a='open' data-id='"+x.id+"'><div><b>"+esc(x.n)+"</b><div class='sm'>"+esc(TL[x.t]||"Sin tipo")+(x.sc!=null?" · puntaje "+x.sc+"/100":"")+(x.prox?" · seguimiento "+x.prox:"")+"</div></div><span class='pil'>"+esc(x.et)+"</span></div>"}
+function list(){view="list";
+ if(!ready){$("v").innerHTML="<p class='sm'>Cargando…</p>";return}
+ var open=D.filter(function(x){return x.et!=="Cerrado"&&x.et!=="Perdido"}),due=open.filter(function(x){return x.prox&&x.prox<=today()});
+ var h="<h2>Negocios</h2><div class='chips'><button class='ch"+(filt?"":" on")+"' data-a='f' data-v=''>Todos "+D.length+"</button>"+ET.map(function(e){return"<button class='ch"+(filt===e?" on":"")+"' data-a='f' data-v='"+e+"'>"+e+" "+D.filter(function(x){return x.et===e}).length+"</button>"}).join("")+"</div>";
+ if(due.length)h+="<div class='box k'><b>Seguimientos de hoy o atrasados</b>"+due.map(function(x){return"<div class='ln' data-a='open' data-id='"+x.id+"'><span>"+esc(x.n)+"</span><span class='sm'>"+esc(x.et)+" · "+x.prox+"</span></div>"}).join("")+"</div>";
+ var L=D.filter(function(x){return!filt||x.et===filt}).sort(function(a,b){return(b.upd||0)-(a.upd||0)});
+ h+=L.length?L.map(card).join(""):"<p class='sm'>Todavía no hay negocios aquí. Toca “+ Nuevo” para registrar el primero.</p>";
+ h+="<div class='acts'><button class='btn alt' data-a='exp'>Exportar copia</button><button class='btn alt' data-a='imp'>Importar copia</button><input type='file' id='impf' accept='application/json' style='display:none'></div><p class='sm'>Tus datos viven en este navegador. Exporta una copia de vez en cuando.</p>";
+ $("v").innerHTML=h}
+function fld(id,lab,val,ty){return"<label class='l' for='"+id+"'>"+lab+"</label><input id='"+id+"' type='"+(ty||"text")+"' value='"+esc(val)+"' autocomplete='off'>"}
+function qs(b){if(!b.t)return"<p class='sm'>Elige el tipo de negocio para ver las preguntas.</p>";
+ return Q[b.t].map(function(g,p){return"<h3>"+P[p]+"</h3>"+g.map(function(q,i){var k=p+"."+i;return"<label class='it'><input type='checkbox' data-q='"+k+"'"+((b.ans||[]).indexOf(k)>-1?" checked":"")+"><span>"+q.split("|")[0]+"</span></label>"}).join("")}).join("")}
+function detail(){view="detail";var b=cur;
+ var h="<button class='lk' data-a='list'>← Volver</button><h2>"+(b.n?esc(b.n):"Nuevo negocio")+"</h2><div class='box'><div class='g2'><div>"+fld("fn","Nombre del negocio",b.n)+"</div><div>"+fld("ft2","Teléfono o WhatsApp",b.tel)+"</div></div>";
+ h+="<div class='g2'><div><label class='l' for='ft'>Tipo de negocio</label><select id='ft'><option value=''>Elige uno</option>"+Object.keys(TL).map(function(k){return"<option value='"+k+"'"+(b.t===k?" selected":"")+">"+TL[k]+"</option>"}).join("")+"</select></div><div><label class='l' for='fe'>Etapa</label><select id='fe'>"+ET.map(function(e){return"<option"+(b.et===e?" selected":"")+">"+e+"</option>"}).join("")+"</select></div></div>";
+ h+="<div class='g2'><div>"+fld("fp","Próximo seguimiento",b.prox,"date")+"</div><div>"+fld("fm","Citas o ventas que se pierden por semana",b.per)+"</div></div>"+fld("fv","Precio promedio de un servicio o venta (pesos)",b.pro);
+ h+="<label class='l' for='fd'>Lo que más le duele al dueño (con sus palabras)</label><textarea id='fd'>"+esc(b.dol)+"</textarea><label class='l' for='fo'>Notas</label><textarea id='fo'>"+esc(b.not)+"</textarea></div>";
+ h+="<h3>¿Qué busca el dueño?</h3>"+GL.map(function(g,i){return"<label class='it'><input type='checkbox' data-g='"+i+"'"+((b.goals||[]).indexOf(i)>-1?" checked":"")+"><span>"+g[0]+"</span></label>"}).join("");
+ h+="<div id='qs'>"+qs(b)+"</div><div class='acts'><button class='btn' data-a='save'>Guardar</button><button class='btn' data-a='dx'>Guardar y ver diagnóstico</button><button class='btn alt' data-a='del'>Eliminar</button></div><div id='dx'></div>";
+ $("v").innerHTML=h;if(b.sc!=null&&b.t&&(b.ans||[]).length)showDx();window.scrollTo(0,0)}
+function collect(){var b=cur;b.n=$("fn").value.trim();b.tel=$("ft2").value.trim();b.t=$("ft").value;b.et=$("fe").value;b.prox=$("fp").value;b.per=$("fm").value.trim();b.pro=$("fv").value.trim();b.dol=$("fd").value.trim();b.not=$("fo").value.trim();
+ b.goals=[].map.call(document.querySelectorAll("[data-g]:checked"),function(c){return+c.dataset.g});b.ans=[].map.call(document.querySelectorAll("[data-q]:checked"),function(c){return c.dataset.q})}
+function an(b){var k=b.t,sc={},why={},sp=[{},{},{},{}],pc=[0,0,0,0],it=[[],[],[],[]],goals=[];
+ function add(m,t,p){Object.keys(m).forEach(function(id){sc[id]=(sc[id]||0)+m[id];if(p!=null)sp[p][id]=(sp[p][id]||0)+m[id];if(O[id])(why[id]=why[id]||[]).push(t)})}
+ (b.ans||[]).forEach(function(a){var x=a.split("."),p=+x[0],s=Q[k][p][+x[1]].split("|");pc[p]++;it[p].push(s[0]);add(mp(s[1]),lc(s[0]),p)});
+ (b.goals||[]).forEach(function(i){var g=GL[i];goals.push(g[0]);add(mp(g[1]),"el dueño busca «"+lc(g[0])+"»")});
+ var tx=(b.dol||"")+" "+(b.not||"");KW.forEach(function(w){if(w[0].test(tx))add(mp(w[1]),"lo mencionó el dueño")});
+ var list=Object.keys(O).filter(function(id){return sc[id]>0}).map(function(id){var o=O[id];return{o:o,s:sc[id],why:why[id],r:sc[id]*10+o.i*2+(o.d==="Baja"?2:1)}});
+ list.sort(function(a,c){return c.r-a.r});
+ var top=[],cc={};list.forEach(function(x){if(top.length<3&&(cc[x.o.c]||0)<2){top.push(x);cc[x.o.c]=(cc[x.o.c]||0)+1}});list.forEach(function(x){if(top.length<3&&top.indexOf(x)<0)top.push(x)});
+ var tot=pc[0]+pc[1]+pc[2]+pc[3],hl=pc.map(function(n,p){return Math.round(100*(1-n/Q[k][p].length))}),ov=Math.round(hl.reduce(function(a,c){return a+c},0)/4);
+ var ap=(sc.ap||0)+(tot>=10?2:0)+pc.filter(function(n){return n>=2}).length,lost=(parseInt((b.per||"").replace(/\D/g,""),10)||0)*(parseInt((b.pro||"").replace(/\D/g,""),10)||0)*4;
+ return{list:list,top:top,pc:pc,it:it,sp:sp,goals:goals,hl:hl,ov:ov,ap:ap,lost:lost,tot:tot}}
+function lv(s){return s>=70?"Sólida":s>=40?"Con oportunidades":"Crítica"}
+function ptxt(o){var p=o.p,s="";if(p[1]>0)s+="Instalación desde "+rng(p[0],p[1]);if(p[3]>0)s+=(s?" · ":"")+"Mensualidad desde "+rng(p[2],p[3]);return s||"A cotizar"}
+function topIn(a,p){var best=null,v=0;Object.keys(a.sp[p]).forEach(function(id){if(O[id]&&a.sp[p][id]>v){v=a.sp[p][id];best=O[id]}});return best}
+function plan(a){var w=a.top.map(function(x,i){return"Semana "+(i+1)+": "+x.o.n});w.push("Semana "+(w.length+1)+": medir resultados (citas recuperadas, consultas respondidas, horas ahorradas) y ajustar.");return w}
+function ul(arr){return arr&&arr.length?"<ul>"+arr.map(function(x){return"<li>"+esc(x)+"</li>"}).join("")+"</ul>":""}
+function iaHtml(b){var r=b.ia;if(!r)return"";
+ return"<div class='box k'><b>Análisis con IA</b><p>"+esc(r.resumen)+"</p>"+(r.hallazgos||[]).map(function(h){return"<div class='area'><b>"+esc(h.area)+"</b><br>"+esc(h.problema)+"<div class='sm'>Por qué importa: "+esc(h.por_que_importa)+"</div><div class='sm'>Acción: "+esc(h.accion)+"</div></div>"}).join("")+
+ ((r.prioridades||[]).length?"<b>Prioridades</b>"+"<ul>"+r.prioridades.map(function(p){return"<li><b>"+esc(p.titulo)+"</b>: "+esc(p.motivo)+" <span class='sm'>Primer paso: "+esc(p.primer_paso)+"</span></li>"}).join("")+"</ul>":"")+
+ ((r.plan_30_dias||[]).length?"<b>Plan de 30 días</b>"+ul(r.plan_30_dias):"")+((r.riesgos_o_dudas||[]).length?"<b>Riesgos o dudas</b>"+ul(r.riesgos_o_dudas):"")+((r.preguntas_para_el_dueno||[]).length?"<b>Preguntas para hacerle al dueño</b>"+ul(r.preguntas_para_el_dueno):"")+"</div>"}
+function showDx(){var b=cur,a=an(b);
+ if(!b.t||!a.tot&&!(b.goals||[]).length){$("dx").innerHTML="<p class='sm'>Elige el tipo y marca al menos una casilla.</p>";return}
+ var k=b.t,order=[0,1,2,3].sort(function(x,y){return a.hl[x]-a.hl[y]});
+ var h="<h3>Diagnóstico</h3><div class='box k'><div class='big'>"+a.ov+"<span class='sm'> / 100</span></div><b>"+(a.ov>=75?"Negocio ordenado: faltan ajustes puntuales":a.ov>=50?"Hay oportunidades claras de mejora":"Atención prioritaria: se está perdiendo tiempo y plata")+"</b><p class='sm'>El puntaje sale de lo que marcaste en la visita ("+a.tot+" puntos). No mide ventas reales: confirma los datos con el dueño.</p>"+(a.goals.length?"<p>El dueño busca: "+esc(a.goals.map(lc).join(", "))+".</p>":"")+(a.lost>0?"<p><b>Podría estar perdiendo unos "+money(a.lost)+" al mes</b> <span class='sm'>("+esc(b.per)+" por semana × "+money(parseInt(b.pro.replace(/\D/g,""),10))+" × 4; estimado)</span></p>":"")+"</div>";
+ h+="<h3>Por área</h3>"+order.map(function(p){var t=topIn(a,p);return"<div class='area'><b>"+PS[p]+"</b> · "+a.hl[p]+"/100 · "+lv(a.hl[p])+"<div class='bar2'><i style='width:"+a.hl[p]+"%'></i></div>"+(a.it[p].length?"<div class='sm'>Qué está pasando:</div>"+ul(a.it[p])+"<div class='sm'>Por qué importa: "+AR[p]+"</div>"+(t?"<div><b>Qué atender primero:</b> "+t.n+"</div>":""):"<div class='sm'>Sin problemas marcados en esta área.</div>")+"</div>"}).join("");
+ h+="<h3>Las 3 prioridades</h3>"+a.top.map(function(x,i){return"<div class='rc top'><b>"+(i+1)+". "+x.o.n+"</b><div class='sm'>"+x.o.t+"</div><div class='sm'>Por qué: "+esc(x.why.slice(0,3).join("; "))+".</div><div>"+ptxt(x.o)+"</div></div>"}).join("");
+ var s=[0,0,0,0];a.top.forEach(function(x){for(var i=0;i<4;i++)s[i]+=x.o.p[i]});
+ h+="<div class='box'><b>Plan inicial sugerido</b> (las 3 juntas)<br>Instalación desde "+(s[1]>0?rng(s[0],s[1]):"$0")+" · Mensualidad desde "+(s[3]>0?rng(s[2],s[3]):"$0")+"<div class='sm'>Precios de referencia (desde). Se confirman tras el diagnóstico.</div></div>";
+ h+="<h3>Plan de 30 días</h3>"+ul(plan(a));
+ if(a.ap>=5){var m=a.list.slice(0,6),lo=1000000+m.length*300000,hi=1800000+m.length*600000;h+="<div class='box k'><b>Opción mayor: app personalizada</b><p class='sm'>Hay problemas en varias áreas a la vez. Módulos sugeridos:</p>"+ul(m.map(function(x){return x.o.n}))+"<div>Desarrollo desde "+rng(lo,hi)+" · Mantenimiento desde "+rng(150000,350000)+" al mes</div><div class='sm'>Referencia; se cotiza aparte. Conviene empezar por las prioridades y proponerla cuando haya resultados.</div></div>"}
+ var rest=a.list.filter(function(x){return a.top.indexOf(x)<0}).slice(0,8);
+ if(rest.length)h+="<h3>Otras oportunidades</h3>"+rest.map(function(x){return"<div class='rc'><b>"+x.o.n+"</b><div class='sm'>"+ptxt(x.o)+"</div></div>"}).join("");
+ h+="<h3>Análisis con IA</h3><p class='sm'>Una IA lee las respuestas y redacta recomendaciones con los datos del negocio, sin inventar información. Revísalo antes de compartirlo.</p><div class='acts'><button class='btn' data-a='ai' id='aib'>"+(b.ia?"Repetir análisis con IA":"Analizar con IA")+"</button><button class='btn alt' data-a='pdf'>Descargar informe PDF</button></div><div id='ia'>"+iaHtml(b)+"</div>";
+ $("dx").innerHTML=h;if(b.sc!==a.ov){b.sc=a.ov;put(b)}}
+function aiData(b,a){return{tipo_de_negocio:TL[b.t],personas_que_trabajan:"no indicado",metas_del_dueno:a.goals,lo_que_mas_le_duele:b.dol||"no indicado",notas:b.not||"",perdida_mensual_estimada_COP:a.lost||"no calculada",areas:[0,1,2,3].map(function(p){return{area:PS[p],puntaje:a.hl[p],problemas_marcados:a.it[p]}}),oportunidades_de_las_reglas:a.list.slice(0,6).map(function(x){return{nombre:x.o.n,motivos:x.why.slice(0,3),desde_COP:ptxt(x.o)}})}}
+function ai(){collect();var b=cur,a=an(b),btn=$("aib");
+ if(!b.t){toast("Elige el tipo de negocio");return}
+ var tk=localStorage.getItem("norte_tk");
+ if(!tk){tk=window.prompt("Clave del panel para usar la IA (la que pusiste en Vercel como PANEL_TOKEN):");if(!tk)return;tk=tk.trim();localStorage.setItem("norte_tk",tk)}
+ btn.disabled=true;btn.textContent="Analizando…";$("ia").innerHTML="<p class='sm'>La IA está leyendo las respuestas. Puede tardar hasta un minuto.</p>";
+ var p="Eres analista de negocios de NORTE, agencia de asesoría digital con IA en Cartagena, Colombia. Con SOLO los datos de abajo, redacta un diagnóstico claro para el dueño de un negocio pequeño.\nReglas: no inventes cifras, clientes, casos ni resultados; no prometas resultados; si falta un dato, dilo en riesgos_o_dudas; los precios siempre 'desde' y se confirman tras el diagnóstico; español sencillo de Colombia, sin palabras técnicas; máximo 3 hallazgos, 3 prioridades y 4 semanas; cada texto de máximo 25 palabras.\nDATOS:\n"+JSON.stringify(aiData(b,a))+"\nResponde SOLO con JSON: {\"resumen\":\"2 o 3 frases\",\"hallazgos\":[{\"area\":\"\",\"problema\":\"\",\"por_que_importa\":\"\",\"accion\":\"\"}],\"prioridades\":[{\"titulo\":\"\",\"motivo\":\"\",\"primer_paso\":\"\"}],\"plan_30_dias\":[\"\"],\"riesgos_o_dudas\":[\"\"],\"preguntas_para_el_dueno\":[\"\"]}";
+ fetch("/api/analyze",{method:"POST",headers:{"content-type":"application/json","x-token":tk},body:JSON.stringify({prompt:p})})
+ .then(function(r){return r.json().catch(function(){return{}}).then(function(j){if(!r.ok)throw{code:j.error||("http_"+r.status),message:j.detail,text:j.text};return j})})
+ .then(function(j){var r=j.json;if(!r||typeof r!=="object"||Array.isArray(r))throw{code:"formato"};b.ia=r;$("ia").innerHTML=iaHtml(b);btn.textContent="Repetir análisis con IA";btn.disabled=false;toast("Análisis listo");put(b)})
+ .catch(function(e){btn.disabled=false;btn.textContent=b.ia?"Repetir análisis con IA":"Analizar con IA";
+  var c=(e&&e.code)||"desconocido";if(c==="token")localStorage.removeItem("norte_tk");
+  var M2={token:"La clave no coincide con PANEL_TOKEN de Vercel. Vuelve a tocar el botón y escríbela otra vez.",sin_clave_api:"Falta la variable ANTHROPIC_API_KEY en Vercel (Settings → Environment Variables). Después hay que volver a desplegar.",api:"La API de Anthropic rechazó la consulta. Revisa que tu cuenta tenga saldo y que la clave sea correcta.",formato:"La IA respondió, pero en un formato que no pude leer. Intenta de nuevo.",http_404:"No se encontró /api/analyze. Revisa que la carpeta api con analyze.js esté dentro del proyecto desplegado.",http_405:"El servidor no aceptó la consulta (método).",servidor:"Hubo un error en el servidor."};
+  $("ia").innerHTML="<div class='box'><b>No se pudo generar el análisis</b><p>"+(M2[c]||"No se pudo completar el análisis.")+"</p><div class='sm'>Código: "+esc(c)+(e&&e.message?" · "+esc(String(e.message).slice(0,200)):"")+"</div></div>"})}
+function pdf(){collect();var b=cur,a=an(b),J=window.jspdf&&window.jspdf.jsPDF;
+ if(!J){toast("No cargó la librería de PDF. Revisa tu conexión.");return}
+ var d=new J({unit:"pt",format:"a4"}),W=595,M=46,y=0;
+ function pg(n){if(y+n>800){d.addPage();y=M}}
+ function tx(t,sz,st,col,ind){d.setFont("helvetica",st||"normal");d.setFontSize(sz);d.setTextColor.apply(d,col||[25,25,25]);d.splitTextToSize(String(t),W-2*M-(ind||0)).forEach(function(l){pg(sz*1.45);y+=sz*1.45;d.text(l,M+(ind||0),y)})}
+ function li(arr,sz){(arr||[]).forEach(function(x){tx("- "+x,sz||10,"normal",null,10)})}
+ d.setFillColor(11,11,11);d.rect(0,0,W,86,"F");d.setFont("times","normal");d.setFontSize(24);d.setTextColor(233,228,217);d.text("N   O   R   T   E",M,46);d.setFontSize(10);d.text("Diagnóstico de negocio",M,68);y=96;
+ tx(b.n||"Negocio",20,"bold");tx((TL[b.t]||"")+"  ·  "+today(),10,"normal",[95,90,80]);y+=6;
+ tx("Puntaje general: "+a.ov+"/100",14,"bold");tx(a.ov>=75?"Negocio ordenado: faltan ajustes puntuales.":a.ov>=50?"Hay oportunidades claras de mejora.":"Atención prioritaria: se está perdiendo tiempo y plata.",10);
+ if(a.goals.length)tx("El dueño busca: "+a.goals.map(lc).join(", ")+".",10);
+ if(a.lost>0)tx("Pérdida estimada: unos "+money(a.lost)+" al mes (estimado a partir de lo que informó el dueño).",10);
+ y+=8;tx("Resultado por área",13,"bold");
+ [0,1,2,3].sort(function(x,z){return a.hl[x]-a.hl[z]}).forEach(function(p){pg(70);y+=6;tx(PS[p]+"  -  "+a.hl[p]+"/100  -  "+lv(a.hl[p]),11,"bold");
+  d.setFillColor(215,210,198);d.rect(M,y+5,W-2*M,6,"F");d.setFillColor(11,11,11);d.rect(M,y+5,(W-2*M)*a.hl[p]/100,6,"F");y+=10;
+  if(a.it[p].length){tx("Qué está pasando:",9,"bold",[95,90,80]);li(a.it[p],10);tx("Por qué importa: "+AR[p],9,"normal",[95,90,80]);var t=topIn(a,p);if(t)tx("Qué atender primero: "+t.n,10,"bold")}else tx("Sin problemas marcados en esta área.",10)});
+ y+=8;tx("Prioridades recomendadas",13,"bold");
+ a.top.forEach(function(x,i){y+=4;tx((i+1)+". "+x.o.n,11,"bold");tx(x.o.t,10,"normal",null,12);tx(ptxt(x.o)+" (precios de referencia)",9,"normal",[95,90,80],12)});
+ y+=8;tx("Plan de 30 días",13,"bold");li(plan(a),10);
+ var r=b.ia;if(r){y+=8;tx("Análisis detallado",13,"bold");tx(r.resumen,10);(r.hallazgos||[]).forEach(function(h){y+=4;tx(h.area+": "+h.problema,10,"bold");tx("Por qué importa: "+h.por_que_importa,9,"normal",[95,90,80],10);tx("Acción: "+h.accion,9,"normal",null,10)});
+  if((r.prioridades||[]).length){y+=4;tx("Prioridades",11,"bold");r.prioridades.forEach(function(p){tx("- "+p.titulo+": "+p.motivo+" Primer paso: "+p.primer_paso,10,"normal",null,10)})}
+  if((r.plan_30_dias||[]).length){y+=4;tx("Plan sugerido",11,"bold");li(r.plan_30_dias,10)}}
+ y+=14;tx("Los precios son de referencia (desde) y se confirman tras el diagnóstico. Este informe se basa en lo observado y respondido durante la visita; no garantiza resultados.",8,"normal",[95,90,80]);
+ tx("NORTE  -  Cartagena, Colombia  -  WhatsApp +57 323 857 6366",8,"normal",[95,90,80]);
+ var fn="Diagnostico-"+(b.n||"negocio").replace(/[^A-Za-z0-9]+/g,"-")+".pdf";try{d.save(fn);toast("Informe listo")}catch(e){toast("No se pudo crear el PDF")}}
+document.addEventListener("click",function(e){var el=e.target.closest("[data-a]");if(!el)return;var a=el.dataset.a,id=el.dataset.id;
+ if(a==="list"){list()}
+ else if(a==="new"){cur={id:"n"+Date.now().toString(36),et:"Interesado",goals:[],ans:[],t:""};detail()}
+ else if(a==="open"){cur=JSON.parse(JSON.stringify(D.filter(function(x){return x.id===id})[0]));detail()}
+ else if(a==="f"){filt=el.dataset.v;list()}
+ else if(a==="save"||a==="dx"){collect();if(!cur.n){toast("Escribe el nombre del negocio");return}put(cur).then(function(){toast("Guardado ✓")});if(a==="dx")showDx()}
+ else if(a==="del"){el.dataset.a="delok";el.textContent="¿Seguro? Toca otra vez"}
+ else if(a==="delok"){del(cur.id).then(function(){toast("Negocio eliminado");list()})}
+ else if(a==="ai")ai();
+ else if(a==="pdf")pdf();
+ else if(a==="exp")expo();
+ else if(a==="imp")$("impf").click()});
+document.addEventListener("change",function(e){if(e.target.id==="ft"&&cur){cur.t=e.target.value;cur.ans=[];$("qs").innerHTML=qs(cur);$("dx").innerHTML=""}});
+function expo(){var u=URL.createObjectURL(new Blob([JSON.stringify(D)],{type:"application/json"})),a=document.createElement("a");a.href=u;a.download="norte-copia-"+today()+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},1000)}
+document.addEventListener("change",function(e){if(e.target.id==="impf"&&e.target.files[0]){var r=new FileReader();r.onload=function(){try{var x=JSON.parse(r.result);if(!Array.isArray(x))throw 0;D=x;lsave();list();toast("Copia importada: "+x.length+" negocios")}catch(er){toast("El archivo no es una copia válida")}};r.readAsText(e.target.files[0])}});
+init();
+</script>
+</body>
+</html>
