@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NORTE CRM</title>
+<style>
+:root{--bg:#f3f5f8;--card:#fff;--ink:#14202b;--soft:#667381;--line:#dfe4ea;--ac:#14505c;--ok:#0b7f4b;--okbg:#e2f5ea;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#10171e;--card:#19232d;--ink:#edf2f6;--soft:#97a6b4;--line:#2d3b48;--ac:#5cc3d4;--ok:#5ddc9d;--okbg:#143526;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#10171e;--card:#19232d;--ink:#edf2f6;--soft:#97a6b4;--line:#2d3b48;--ac:#5cc3d4;--ok:#5ddc9d;--okbg:#143526;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,sans-serif}
+main{max-width:920px;margin:auto;padding:14px}
+input,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 12px;min-width:0}
+button{cursor:pointer;font-weight:600}
+.pri{background:var(--ac);border-color:var(--ac);color:var(--card);margin-top:12px}
+#nom{width:100%;font-size:1.25rem;font-weight:700}
+.top{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;margin:10px 0}
+nav button.on{color:var(--ac);border-color:var(--ac)}
+.ganado{background:var(--okbg);color:var(--ok);border-radius:99px;padding:7px 14px;font-weight:700}
+.cols{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:8px}
+small{color:var(--soft);display:block}
+.msg{background:var(--bg);border-radius:12px;padding:9px 12px;margin:8px 0;white-space:pre-line}
+.fila{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.big{font-size:2.6rem;font-weight:800;color:var(--ok)}
+.bar{display:flex;align-items:flex-end;gap:8px;height:150px}
+.bar div{flex:1;text-align:center;font-size:.75rem;color:var(--soft)}
+.bar i{display:block;background:var(--ok);border-radius:6px 6px 0 0}
+</style></head><body><main><a href="index.html" style="color:inherit;display:inline-block;padding:8px 0">← Volver a NORTE</a>
+<input id="nom" value="Climas del Caribe" aria-label="Nombre de la empresa">
+<div class="top"><nav><button data-v="entradas">Entradas</button> <button data-v="hoy">Hoy</button> <button data-v="res">Resultado</button></nav><span class="ganado" id="total"></span></div>
+<div id="vista"></div>
+<small>Demo de NORTE con datos de ejemplo. La lectura de WhatsApp es simulada.</small>
+</main>
+<script>
+const $=s=>document.querySelector(s),cop=n=>'$'+n.toLocaleString('es-CO');
+let vista='entradas',creada=false,borrador=-1;
+const jobs=[
+{c:'Hotel Murallas',t:'Mantenimiento de 8 equipos',v:1600000,s:1,d:14},
+{c:'Clínica Sonrisa',t:'Instalación de 2 minisplit',v:4800000,s:1,d:5},
+{c:'Marta Pérez',t:'Cambio de compresor',v:950000,s:1,d:2},
+{c:'Edificio Bahía',t:'Mantenimiento general',v:2200000,s:2,r:true},
+{c:'Restaurante La Plaza',t:'Cuarto frío',v:1400000,s:2,r:true}];
+const meses=[['Jul',900000],['Ago',1500000],['Sep',2100000],['Oct',2600000],['Nov',3100000]];
+const suma=()=>jobs.filter(j=>j.r).reduce((a,j)=>a+j.v,0);
+function tarjeta(j,i){
+ const extra=j.s==0?`<button class="pri" data-enviar="${i}">Enviar cotización de ${cop(j.v)}</button>`
+ :j.s==1?`<small>${j.d?'Enviada hace '+j.d+' días':'Enviada hoy'}, ${cop(j.v)}</small>`+(borrador==i?`<div class="msg">Hola, ${j.c}. ¿Pudiste revisar la cotización de ${j.t.toLowerCase()}? Tenemos espacio esta semana.</div><button class="pri" data-aprobar="${i}">El cliente aprobó</button>`:`<button class="pri" data-seguir="${i}">Hacer seguimiento</button>`)
+ :`<small>Aprobado, listo para agendar. ${cop(j.v)}</small>`;
+ return `<div class="card"><b>${j.c}</b><small>${j.t}</small>${extra}</div>`;
+}
+function render(){
+ $('#total').textContent='Recuperado este mes '+cop(suma());
+ document.querySelectorAll('nav button').forEach(b=>b.className=b.dataset.v==vista?'on':'');
+ let h='';
+ if(vista=='entradas'){
+  h=`<div class="cols"><div class="card"><b>WhatsApp: Carlos Gómez</b><div class="msg">Hola, soy Carlos Gómez. El aire de la oficina no está enfriando. Son 2 equipos, en Bocagrande. ¿Pueden venir esta semana?</div>${creada?'<small>Ficha creada. Ya aparece en Hoy.</small>':'<button class="pri" data-crear>Convertir en ficha</button>'}</div>
+  <div class="card"><b>Ficha del cliente</b>${[['Cliente','Carlos Gómez'],['Trabajo','Revisión de aire'],['Equipos','2'],['Zona','Bocagrande'],['Visita','Por agendar']].map(([a,b])=>`<div class="fila"><small>${a}</small><b>${creada?b:'...'}</b></div>`).join('')}</div></div>`;
+ }else if(vista=='hoy'){
+  h=`<div class="cols">${['Entra hoy','En seguimiento','Listo'].map((t,s)=>{const l=jobs.map((j,i)=>j.s==s?tarjeta(j,i):'').join('');return `<div><p><b>${t}</b></p>${l||'<small>Nada pendiente.</small>'}</div>`}).join('')}</div>`;
+ }else{
+  const todos=[...meses,['Dic',suma()]],max=Math.max(...todos.map(m=>m[1]));
+  h=`<div class="cols"><div class="card"><small>Diciembre</small><div class="big">${cop(suma())}</div><div class="bar">${todos.map(([m,v])=>`<div><i style="height:${Math.round(v/max*125)}px"></i>${m}</div>`).join('')}</div></div>
+  <div class="card"><b>De dónde salió</b>${jobs.filter(j=>j.r).map(j=>`<div class="fila"><span>${j.c}<small>${j.t}</small></span><b>${cop(j.v)}</b></div>`).join('')}</div></div>`;
+ }
+ $('#vista').innerHTML=h;
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;const k=b.dataset;
+ if(k.v)vista=k.v;
+ else if('crear' in k){creada=true;jobs.push({c:'Carlos Gómez',t:'Revisión de 2 aires, Bocagrande',v:380000,s:0})}
+ else if(k.enviar){Object.assign(jobs[k.enviar],{s:1,d:0})}
+ else if(k.seguir)borrador=+k.seguir;
+ else if(k.aprobar){Object.assign(jobs[k.aprobar],{s:2,r:true});borrador=-1}
+ render();
+});
+render();
+</script></body></html>

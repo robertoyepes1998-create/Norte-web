@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tu negocio con NORTE</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef1f4;--card:#fff;--ink:#17232f;--soft:#5b6875;--line:#d5dce3;--y:#ffc41f;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#121b24;--card:#1c2834;--ink:#eef3f7;--soft:#9fb0bf;--line:#314252;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#121b24;--card:#1c2834;--ink:#eef3f7;--soft:#9fb0bf;--line:#314252;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Barlow,sans-serif}
+main{max-width:520px;margin:auto;padding:16px}
+h1,h2,h3{font-family:'Barlow Condensed',sans-serif;line-height:1.05;margin:0;overflow-wrap:anywhere}
+h1{font-size:2.3rem}h2{font-size:1.5rem;margin:26px 0 8px}h3{font-size:1.7rem}
+p{margin:4px 0}.soft{color:var(--soft)}
+input,select,button,.cta{font:inherit;width:100%;border:1px solid var(--line);border-radius:8px;padding:11px;margin-top:8px;background:var(--card);color:var(--ink)}
+.sw{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:14px}
+button{cursor:pointer;font-weight:600}
+button.on,.cta{background:var(--y);border-color:var(--y);color:#17232f}
+.box{background:var(--card);border-radius:14px;padding:14px;overflow:hidden}
+.antes{border:2px dashed var(--line);margin-top:8px}
+.hero{margin:-14px -14px 12px;padding:28px 16px;background:repeating-linear-gradient(135deg,#17232f 0 22px,#1f2f3f 22px 44px);color:#fff;border-bottom:8px solid var(--y)}
+.pill{display:inline-block;background:var(--y);color:#17232f;border-radius:99px;padding:6px 14px;font-weight:600;margin:8px 6px 0 0}
+.row{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:8px 0}
+.msg{max-width:85%;width:fit-content;border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:6px 0}
+.me{margin-left:auto;background:#d9f7c8;color:#17232f}
+.busca{border:1px solid var(--line);border-radius:99px;padding:10px 16px}.res{border-bottom:1px solid var(--line);padding:12px 0}.res b{display:block;font-size:1.15rem}.top{border-left:5px solid var(--y);padding-left:10px}
+.barra{margin:-14px -14px 14px;padding:8px 14px;border-bottom:1px solid var(--line);font-size:.85rem;text-align:center}.web .hero{margin-top:-14px}.web>h3{margin-top:18px}
+.cta{display:block;text-align:center;text-decoration:none;font-weight:600;margin-top:24px}
+</style></head><body><main><a href="index.html" style="color:inherit;display:inline-block;padding:8px 0">← Volver a NORTE</a>
+<h1 id="titulo"></h1><p class="soft">Así se vería tu negocio después de trabajar con NORTE.</p>
+<select id="tipo" aria-label="Tipo de negocio"><option value="f">Ferretería</option><option value="t">Taller de carros y motos</option><option value="l">Lavadero de carros y motos</option></select>
+<input id="nombre" placeholder="Nombre del negocio que visitas" aria-label="Nombre del negocio">
+<div class="sw"><button id="hoy">Hoy</button><button id="despues">Con NORTE</button></div>
+<div id="vista"></div>
+<a class="cta" id="cta" target="_blank" rel="noopener">Quiero que mi negocio se vea así</a>
+<p class="soft">Ejemplo ilustrativo: precios, mensajes y cifras no son reales.</p>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const D={
+f:{n:'Ferretería El Tornillo',lema:'Todo para tu obra, cotizado en minutos',cta:'Cotizar por WhatsApp',serv:[['Cemento gris 50 kg','$34.000'],['Varilla 1/2"','$28.000'],['Pintura blanca galón','$62.000']],chat:['¿Me cotizas 10 bultos de cemento?','Claro: 10 bultos son $340.000. ¿Te los llevamos a la obra?'],panel:[['Vendido hoy','$1.240.000'],['Productos por pedir','4'],['Cotizaciones sin responder','2']],
+antes:['El cliente llama o va hasta allá para saber si hay algo','Las cotizaciones se hacen a mano','Se dan cuenta de que falta un producto cuando ya se acabó','En internet casi no aparece información']},
+t:{n:'Taller La 30',lema:'Tu carro o moto en buenas manos, sin adivinar cuándo estará',cta:'Agendar revisión',serv:[['Cambio de aceite moto','desde $55.000'],['Frenos carro','desde $180.000'],['Revisión eléctrica','desde $90.000']],chat:['¿Cómo va mi moto?','Tu moto QRS 15F está en reparación. Te aviso apenas esté lista.'],panel:[['Vehículos en el taller','6'],['Listos para entregar','2'],['Cobrado hoy','$620.000']],
+antes:['El cliente llama varias veces para preguntar por su vehículo','Las órdenes quedan en papel o en la memoria','No hay historial de lo que se le hizo a cada placa','Nadie le recuerda al cliente su próximo cambio de aceite']},
+l:{n:'Lavadero Brillo',lema:'Aparta tu turno y llega sin hacer fila',cta:'Apartar turno',serv:[['Lavado de moto','desde $15.000'],['Lavado de carro','desde $30.000'],['Polichado','desde $120.000']],chat:['¿Hay turno a las 3?','Sí, a las 3:00 está libre. ¿Me das la placa para apartarlo?'],panel:[['Vehículos hoy','18'],['En espera','3'],['Cobrado hoy','$540.000']],
+antes:['El cliente no sabe si hay fila hasta que llega','Los turnos se llevan de memoria','Es difícil saber cuánto se lavó y cobró en el día','El cliente que no vuelve se pierde sin que nadie lo note']}};
+const W={
+f:{q:'ferretería cerca de mí',url:'ferreteria',sec:['Domicilios a tu obra','Cotización el mismo día','Asesoría para tu proyecto'],como:['Envías tu lista','Recibes la cotización','Recoges o te llega'],h:'Lunes a sábado, 7am a 6pm'},
+t:{q:'taller de motos y carros cerca de mí',url:'taller',sec:['Diagnóstico antes de reparar','Avisos del estado por WhatsApp','Historial de cada placa'],como:['Agendas la revisión','Apruebas el valor','Recoges cuando te avisamos'],h:'Lunes a sábado, 8am a 6pm'},
+l:{q:'lavadero de carros y motos cerca de mí',url:'lavadero',sec:['Turno sin hacer fila','Aviso cuando esté listo','Planes para clientes frecuentes'],como:['Apartas tu hora','Dejas el vehículo','Te avisamos al terminar'],h:'Todos los días, 8am a 6pm'}};
+let ver='antes',nom='';
+function render(){
+ const d=D[$('#tipo').value],w=W[$('#tipo').value],n=esc(nom||d.n),filas=a=>a.map(([x,y])=>`<div class="row"><span>${x}</span><b>${y}</b></div>`).join('');
+ $('#titulo').textContent=nom||d.n;
+ $('#hoy').className=ver=='antes'?'on':'';$('#despues').className=ver=='antes'?'':'on';
+ $('#vista').innerHTML=ver=='antes'
+ ?`<h2>Como funciona hoy muchas veces</h2>${d.antes.map(t=>`<div class="box antes">${t}</div>`).join('')}<button class="on" data-ver>Ver mi negocio con NORTE</button>`
+ :`<h2>Te encuentran en el mapa</h2><div class="box"><h3>${n}</h3><p class="soft">Cartagena. Abierto ahora, con fotos, horario y precios.</p><span class="pill">Cómo llegar</span><span class="pill">WhatsApp</span></div>
+ <h2>Apareces cuando te buscan en Google</h2><div class="box"><div class="busca">${w.q} en Cartagena</div>
+ <div class="res top"><small>www.${w.url}-ejemplo.com</small><b>${n} en Cartagena</b><p>${d.lema}. ${w.h}.</p><span class="pill">Llamar</span><span class="pill">Cómo llegar</span></div>
+ <div class="res soft">Otro negocio de la zona, sin página web</div><div class="res soft">Otro negocio de la zona, con datos incompletos</div></div>
+ <p class="soft">Ejemplo de la meta. El puesto en Google no se puede garantizar y se trabaja mes a mes.</p>
+ <h2>Tienes tu página web</h2><div class="box web"><div class="barra">www.${w.url}-ejemplo.com</div><div class="hero"><h3>${n}</h3><p>${d.lema}</p><span class="pill">${d.cta}</span></div>
+ <h3>Precios</h3>${filas(d.serv)}
+ <h3>Por qué elegirnos</h3>${w.sec.map(t=>`<div class="row">${t}</div>`).join('')}
+ <h3>Cómo funciona</h3><ol>${w.como.map(t=>`<li>${t}</li>`).join('')}</ol>
+ <h3>Visítanos</h3><p>Cartagena. ${w.h}.</p><span class="pill">Escribir por WhatsApp</span><span class="pill">Ver ubicación</span></div>
+ <h2>Tu WhatsApp responde solo</h2><div class="box"><div class="msg me">${d.chat[0]}</div><div class="msg">${d.chat[1]}</div></div>
+ <h2>Controlas todo desde el celular</h2><div class="box">${filas(d.panel)}</div>`;
+ $('#cta').href='https://wa.me/573238576366?text='+encodeURIComponent('Hola NORTE, quiero que '+(nom||'mi negocio')+' se vea así');
+}
+$('#tipo').onchange=()=>{ver='antes';render()};
+$('#nombre').oninput=e=>{nom=e.target.value.trim();render()};
+$('#hoy').onclick=()=>{ver='antes';render()};
+$('#despues').onclick=()=>{ver='despues';render()};
+$('#vista').onclick=e=>{if(e.target.closest('[data-ver]')){ver='despues';render();$('.sw').scrollIntoView()}};
+render();
+</script></body></html>
